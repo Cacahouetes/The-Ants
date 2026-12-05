@@ -4,13 +4,8 @@
 #include <raylib.h>
 
 typedef struct {
-    int length;
-    Vector2 pos;
-    Vector2 velocity;
-    double vitesse;
-    double vitesse_max;
-
-} Player;
+    int x;
+} Fourmi;
 
 /**
  * Affiche le rendu mise à l'echelle de l'ecran
@@ -18,5 +13,30 @@ typedef struct {
  * target est la structure de RenderTexture2D.
  */
 void DrawScreen(RenderTexture2D target, int virtualWidth,int virtualHeight);
+
+
+/**
+ * Modification d'un tableau avec la variable associé
+ *
+ * int variable : la variable stocke dans le tableau
+ *
+ * int t[] : le tableau géré par malloc qui stock la variable
+ *
+ * int *capacite : capacite de stockage du tableau
+ *
+ * int *size : le nombre d'element stocker dans le tableau
+ */
+
+void modification(int variable, int t[], int *capacite, int *size);
+
+
+/**
+ * Affichage du tableau par des lignes
+ *
+ * int t[] : le tableau de variable
+ *
+ * int *size : le nombre d'élément dans le jeu
+ */
+
 
 #endif // BASE_H
