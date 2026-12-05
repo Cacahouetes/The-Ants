@@ -4,11 +4,9 @@
 #include <raylib.h>
 
 typedef struct {
-    int lenght;
-    double pos_x;
-    double pos_y;
-    double vel_x;
-    double vel_y;
+    int length;
+    Vector2 pos;
+    Vector2 velocity;
     double vitesse;
     double vitesse_max;
 
@@ -19,6 +17,6 @@ typedef struct {
  *
  * target est la structure de RenderTexture2D.
  */
-void drawscreen(RenderTexture2D target, int virtualWidth,int virtualHeight);
+void DrawScreen(RenderTexture2D target, int virtualWidth,int virtualHeight);
 
 #endif // BASE_H

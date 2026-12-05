@@ -8,7 +8,7 @@ int score = 0;
 
 int main(void) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(virtualWidth, virtualHeight, "Jeu");
+    InitWindow(virtualWidth, virtualHeight, "Ants");
 
     RenderTexture2D target = LoadRenderTexture(virtualWidth, virtualHeight);
     SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
@@ -23,7 +23,7 @@ int main(void) {
 
         BeginDrawing();
             ClearBackground(BLACK);
-            drawscreen(target, virtualWidth, virtualHeight);
+            DrawScreen(target, virtualWidth, virtualHeight);
 
         EndDrawing();
     }

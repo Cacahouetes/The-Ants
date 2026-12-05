@@ -3,7 +3,7 @@
 #include <math.h>
 
 
-void drawscreen(RenderTexture2D target, int virtualWidth,int virtualHeight){
+void DrawScreen(RenderTexture2D target, int virtualWidth,int virtualHeight){
 
 
     float scale = fminf((float)GetScreenWidth() / virtualWidth, (float)GetScreenHeight() / virtualHeight);
