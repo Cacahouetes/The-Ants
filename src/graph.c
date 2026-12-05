@@ -24,10 +24,7 @@ void AddNeighbour(Node* node, Node* new_neighbour){
 
 
 void RenderNode(Node* node){
-    for (int i=0; i <node->neighbour_num; i++){
-        //TODO: faire un système de couche pour tracer tous les chemins avant de dessiner les noeuds
-        Node* curr_nbr = node->neighbours[i];
-        DrawLine(node->vPos.x, node->vPos.y, curr_nbr->vPos.x, curr_nbr->vPos.y, WHITE);
-    }
-    DrawCircle(node->vPos.x, node->vPos.y, 10, node->color);
+    
+    
+    DrawCircle(node->vPos.x, node->vPos.y, node->size, node->color);
 }

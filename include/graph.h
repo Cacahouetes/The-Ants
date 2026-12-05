@@ -13,6 +13,8 @@ typedef struct Node{
     Node* neighbours[MAX_NEIGHBORS];
     int neighbour_num;
     Vector2 vPos; //à modifier ou remplacer plus tard?? on pourrait faire placer les noeuds automatiquement 
+    bool is_selected;
+    double size;
 } Node;
 
 typedef struct {
