@@ -27,7 +27,7 @@ void DrawScreen(RenderTexture2D target, int virtualWidth,int virtualHeight);
  * int *size : le nombre d'element stocker dans le tableau
  */
 
-void modification(int variable, int t[], int *capacite, int *size);
+void modification(double variable, double **t, int *capacite, int *size);
 
 
 /**
@@ -36,7 +36,17 @@ void modification(int variable, int t[], int *capacite, int *size);
  * int t[] : le tableau de variable
  *
  * int *size : le nombre d'élément dans le jeu
+ *
+ * int x : distance entre chaque point des absices
+ *
+ * int y : distance entre chaque point des ordonné
+ *
+ * int offset_y : la position de base de la fonction
+ *
+ * Color color : la couleur associé
  */
+
+void DrawFunction(double t[], int *size, int x, int y, int offset_y, Color color);
 
 
 #endif // BASE_H
