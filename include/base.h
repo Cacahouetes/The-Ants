@@ -24,6 +24,7 @@ typedef struct {
     double offset_y;    // Écart Y au moment du clic
     bool is_dragging;   // Indique si la fenêtre est en train d'être déplacée
     int is_growth;
+    int molette;
 } Window;
 
 /**
@@ -46,6 +47,13 @@ float realMouse_y(int vrWth, int vrHght);
  *
  */
 void Init_Function(Function *f);
+
+/**
+ * Initialisation d'une Window;
+ *
+ *
+ */
+void Init_Window(Window *w, int x, int y);
 /**
  * Modification d'un tableau avec la variable associé
  *
@@ -58,12 +66,12 @@ void Init_Function(Function *f);
  * int *size : le nombre d'element stocker dans le tableau
  */
 
-void modification(double variable, double **t, int *capacite, int *size);
+void modification(Function *f);
 
 /** Déplacement de la fenêtre et agrandissement de la fenetre
  *
  */
-void Interaction_Window(Window *w, int vrWth, int vrHght);
+void Interaction_Window(Window *w, int vrWth, int vrHght, bool *is_global_grab);
 
 /**
  * Affichage d'une fonction graphiquement

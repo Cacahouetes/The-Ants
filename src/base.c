@@ -1,4 +1,5 @@
 #include "../include/base.h"
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <raylib.h>
@@ -45,27 +46,37 @@ void Init_Function(Function *f){
     f -> stat_stock = malloc(f -> capacity * sizeof(double));
 
 }
-// Correction : Utilisation de int **t pour modifier le pointeur d'origine
-void modification(double variable, double **t, int *capacite, int *size){
-    // Correction : Déréférencement des pointeurs (*size et *capacite)
-    if (*size >= *capacite){
-        *capacite *= 2;
 
-        double *temp = realloc(*t, *capacite * sizeof(double));
+void Init_Window(Window *w, int x, int y){
+    w -> x = x;
+    w -> y = y;
+    w -> with = 200;
+    w -> height = 200;
+    w -> is_dragging = false;
+    w ->is_growth = 0;
+}
+
+
+void modification(Function *f){
+
+    if (f -> size >= f ->capacity){
+        f ->capacity *= 2;
+
+        double *temp = realloc(f ->stat_stock, f ->capacity * sizeof(double));
 
         if (temp == NULL){
             printf("Erreur de réallocation ! \n");
-            return; // On évite le free(t) risqué ici
+            return;
         }
 
-        *t = temp; // Met à jour le pointeur d'origine proprement
+        f ->stat_stock = temp;
     }
 
-    (*t)[*size] = variable;
-    (*size) += 1;
+    f ->stat_stock[f ->size] = f ->variable;
+    f ->size += 1;
 }
 
-void Interaction_Window(Window *w, int vrWth, int vrHght) {
+void Interaction_Window(Window *w, int vrWth, int vrHght, bool *is_global_grab) {
 
 
     float virtualMouseX = realMouse_x(vrWth, vrHght);
@@ -76,45 +87,55 @@ void Interaction_Window(Window *w, int vrWth, int vrHght) {
 
     int whith = w -> with;
     int height = w -> height;
+    if (*is_global_grab == false){
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if ((virtualMouseX >= w->x - 5 && virtualMouseX <= w->x + 5)&&
+                (virtualMouseY >= w->y + 6 && virtualMouseY <= w->y + w->height - 6)){
 
-        if (virtualMouseX >= w->x - 5 && virtualMouseX <= w->x + 5){
+                w -> is_growth = 1;
+                w->offset_x = virtualMouseX - w->x;
+                w->offset_y = virtualMouseY - w->y;
+                *is_global_grab = true;
+            }
 
-            w -> is_growth = 1;
-            w->offset_x = virtualMouseX - w->x;
-            w->offset_y = virtualMouseY - w->y;
-        }
+            if ((virtualMouseX >= w->x + 6  && virtualMouseX <= w->x + w->with - 6) &&
+                (virtualMouseY >= w->y - 5 && virtualMouseY <= w->y + 5)){
 
-        if (virtualMouseY >= w->y - 5 && virtualMouseY <= w->y + 5){
+                w -> is_growth = 2;
+                w->offset_x = virtualMouseX - w->x;
+                w->offset_y = virtualMouseY - w->y;
+                *is_global_grab = true;
 
-            w -> is_growth = 2;
-            w->offset_x = virtualMouseX - w->x;
-            w->offset_y = virtualMouseY - w->y;
+            }
 
-        }
+            if ((virtualMouseX >= w->x + w -> with - 5 && virtualMouseX <= w->x + w -> with + 5)&&
+                (virtualMouseY >= w->y + 6 && virtualMouseY <= w->y + w->height - 6)){
 
-        if (virtualMouseX >= w->x + w -> with - 5 && virtualMouseX <= w->x + w -> with + 5){
+                w -> is_growth = 3;
+                w->offset_x = virtualMouseX - w->x;
+                w->offset_y = virtualMouseY - w->y;
+                *is_global_grab = true;
+            }
 
-            w -> is_growth = 3;
-            w->offset_x = virtualMouseX - w->x;
-            w->offset_y = virtualMouseY - w->y;
+            if ((virtualMouseX >= w->x + 6  && virtualMouseX <= w->x + w->with - 6) &&
+                (virtualMouseY >= w->y + w -> height - 5 && virtualMouseY <= w->y + w -> height + 5)){
 
-        }
+                w -> is_growth = 4;
+                w->offset_x = virtualMouseX - w->x;
+                w->offset_y = virtualMouseY - w->y;
+                *is_global_grab = true;
+            }
 
-        if (virtualMouseY >= w->y + w -> height - 5 && virtualMouseY <= w->y + w -> height + 5){
+            if (virtualMouseX >= w->x + 6  && virtualMouseX <= w->x + w->with - 6 &&
+                virtualMouseY >= w->y + 6 && virtualMouseY <= w->y + w->height - 6) {
 
-            w -> is_growth = 4;
-            w->offset_x = virtualMouseX - w->x;
-            w->offset_y = virtualMouseY - w->y;
-        }
+                w->is_dragging = true;
+                w->offset_x = virtualMouseX - w->x;
+                w->offset_y = virtualMouseY - w->y;
+                *is_global_grab = true;
+            }
 
-        if (virtualMouseX >= w->x + 6  && virtualMouseX <= w->x + w->with - 6 &&
-            virtualMouseY >= w->y + 6 && virtualMouseY <= w->y + w->height - 6) {
-
-            w->is_dragging = true;
-            w->offset_x = virtualMouseX - w->x;
-            w->offset_y = virtualMouseY - w->y;
         }
     }
 

@@ -11,7 +11,12 @@ double score = 1;
 Function f1;
 Window w1;
 
+Function f2;
+Window w2;
+
 bool stop = false;
+
+bool grab = false;
 
 
 
@@ -20,16 +25,14 @@ int main(void) {
     // Initialisation d'un tableau
     Init_Function(&f1);
 
-    w1.x = 100;
-    w1.y = 100;
-    w1.with = 200;
-    w1.height = 200;
+    Init_Window(&w1, 100, 100);
 
-    w1.is_dragging = false;
-    w1.is_growth = false;
+    Init_Function(&f2);
 
-    int mx_i = 0;
-    int my_i = 0;
+    Init_Window(&w2, 200, 300);
+
+
+
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 
@@ -57,10 +60,14 @@ int main(void) {
 
                 f1.variable = cos(score) + 4*sin(10*score);
 
+                f2.variable = (10*cos(score) + 2*sin(5*score/3)) / 10;
+
                 // Fin de la modif
 
 
-                modification(f1.variable, &f1.stat_stock, &f1.capacity, &f1.size);
+                modification(&f1);
+
+                modification(&f2);
 
                 time = 0.0f;
             }
@@ -70,13 +77,21 @@ int main(void) {
             stop =  !stop;
         }
 
+        Interaction_Window(&w1, vrWth, vrHght, &grab);
+        Interaction_Window(&w2, vrWth, vrHght, &grab);
 
-        Interaction_Window(&w1, vrWth, vrHght);
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            grab = true;
+        }else { grab = false;}
 
         BeginTextureMode(target);
             ClearBackground(DARKGRAY);
 
+            DrawWindow(&f2, &w2, RED);
+
             DrawWindow(&f1, &w1, GOLD);
+
+
 
         EndTextureMode();
 
