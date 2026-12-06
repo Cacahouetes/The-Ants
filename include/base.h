@@ -15,11 +15,15 @@ typedef struct {
     double variable;
 } Function;
 
-typedef struct{
-    double x;
-    double y;
-    double with;
-    double height;
+typedef struct {
+    double x;           // la position x
+    double y;           // la position y
+    double with;        // La longuer de l'ecran
+    double height;      // La largeur de l'écran
+    double offset_x;    // Écart X au moment du clic
+    double offset_y;    // Écart Y au moment du clic
+    bool is_dragging;   // Indique si la fenêtre est en train d'être déplacée
+    int is_growth;
 } Window;
 
 /**
@@ -27,7 +31,14 @@ typedef struct{
  *
  * target est la structure de RenderTexture2D.
  */
-void DrawScreen(RenderTexture2D target, int virtualWidth,int virtualHeight);
+void DrawScreen(RenderTexture2D target, int vrWht,int vrHght);
+
+
+/**
+ * Calcul des coordoné de la souris en fonction de l'ecran
+ */
+float realMouse_x(int vrWth, int vrHght);
+float realMouse_y(int vrWth, int vrHght);
 
 /**
  * Initialisation d'une fonction;
@@ -49,6 +60,10 @@ void Init_Function(Function *f);
 
 void modification(double variable, double **t, int *capacite, int *size);
 
+/** Déplacement de la fenêtre et agrandissement de la fenetre
+ *
+ */
+void Interaction_Window(Window *w, int vrWth, int vrHght);
 
 /**
  * Affichage d'une fonction graphiquement

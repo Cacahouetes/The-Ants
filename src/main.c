@@ -3,8 +3,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-int virtualWidth = 1200;
-int virtualHeight = 600;
+int vrWth = 1200;
+int vrHght = 600;
 
 double score = 1;
 
@@ -20,16 +20,22 @@ int main(void) {
     // Initialisation d'un tableau
     Init_Function(&f1);
 
-    w1.x = 0;
+    w1.x = 100;
     w1.y = 100;
-    w1.with = 1200;
+    w1.with = 200;
     w1.height = 200;
+
+    w1.is_dragging = false;
+    w1.is_growth = false;
+
+    int mx_i = 0;
+    int my_i = 0;
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 
-    InitWindow(virtualWidth, virtualHeight, "Jeu");
+    InitWindow(vrWth, vrHght, "Jeu");
 
-    RenderTexture2D target = LoadRenderTexture(virtualWidth, virtualHeight);
+    RenderTexture2D target = LoadRenderTexture(vrWth, vrHght);
     SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
     SetTargetFPS(60);
 
@@ -64,6 +70,9 @@ int main(void) {
             stop =  !stop;
         }
 
+
+        Interaction_Window(&w1, vrWth, vrHght);
+
         BeginTextureMode(target);
             ClearBackground(DARKGRAY);
 
@@ -73,7 +82,7 @@ int main(void) {
 
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawScreen(target, virtualWidth, virtualHeight);
+            DrawScreen(target, vrWth, vrHght);
 
         EndDrawing();
     }
