@@ -1,0 +1,14 @@
+# Binaires et fichiers objets
+main
+*.o
+*.exe
+build/
+
+# Données générées par les simulations
+data/runs/
+
+# Réglages personnels d'éditeur
+.vscode/
+
+# Système
+.DS_Store
