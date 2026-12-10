@@ -1,5 +1,6 @@
 #include "../include/render.h"
 #include <math.h>
+#include <raylib.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -63,6 +64,12 @@ void InteractionWindow(Window *w, int vrWth, int vrHght, bool *is_global_grab) {
     float virtualMouseX = RealMousex(vrWth, vrHght);
     float virtualMouseY = RealMousey(vrWth, vrHght);
 
+    // Reinitialisation rapide du panoramique X et Y avec R
+    if (IsKeyPressed(KEY_R)) {
+            w -> molette = 0;
+            w -> decalage_y = 0;
+    }
+
     double right_edge = w->x + w->with;
     double bottom_edge = w->y + w->height;
     const double margin = 7.0;
@@ -122,18 +129,45 @@ void InteractionWindow(Window *w, int vrWth, int vrHght, bool *is_global_grab) {
             w->is_growth = 4;
             *is_global_grab = true;
         } else if (inside) {
-            if (IsKeyDown(KEY_LEFT_SHIFT)) {
-                w->is_panning = true;
-                w->pan_start_x = virtualMouseX;
-                w->pan_start_y = virtualMouseY;
-                w->pan_start_molette = w->molette;
-                w->pan_start_decalage_y = w->decalage_y;
-            } else {
-                w->is_dragging = true;
-                w->offset_x = virtualMouseX - w->x;
-                w->offset_y = virtualMouseY - w->y;
-            }
+            w->is_dragging = true;
+            w->offset_x = virtualMouseX - w->x;
+            w->offset_y = virtualMouseY - w->y;
             *is_global_grab = true;
+        }
+    }
+
+    // 1. Activation du panoramique (clic droit a l'interieur)
+    if (!(*is_global_grab) && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        bool insides = (virtualMouseX > w->x + margin && virtualMouseX < right_edge - margin) &&
+                       (virtualMouseY > w->y + margin && virtualMouseY < bottom_edge - margin);
+
+        if (insides) {
+            w->is_panning = true;
+            w->pan_start_x = virtualMouseX;
+            w->pan_start_y = virtualMouseY;
+            w->pan_start_molette = w->molette;
+            w->pan_start_decalage_y = w->decalage_y;
+            *is_global_grab = true;
+        }
+    }
+    // 2. Mise a jour du panoramique tant que le clic droit est maintenu
+    if (w->is_panning) {
+        if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+            int pas_x = (int)(w->with / (20 + w->molette_zoom));
+            if (pas_x < 1) pas_x = 1;
+
+            int delta_index = (int)((virtualMouseX - w->pan_start_x) / pas_x);
+            w->molette = w->pan_start_molette + delta_index;
+
+            int delta_y = (int)(virtualMouseY - w->pan_start_y);
+            w->decalage_y = w->pan_start_decalage_y + delta_y;
+
+            int max_pan_y = (int)w->height * 10;
+            if (w->decalage_y < -max_pan_y) w->decalage_y = -max_pan_y;
+            if (w->decalage_y > max_pan_y) w->decalage_y = max_pan_y;
+        } else {
+            w->is_panning = false;
+            *is_global_grab = false;
         }
     }
 
@@ -202,31 +236,17 @@ void InteractionWindow(Window *w, int vrWth, int vrHght, bool *is_global_grab) {
 
             double new_height = virtualMouseY - w->y;
             w->height = (new_height < 80.0) ? 80.0 : new_height;
-        } else if (w->is_panning) {
-            // Panoramique X par pas d'echantillons
-            int pas_x = (int)(w->with / (20 + w->molette_zoom));
-            if (pas_x < 1) pas_x = 1;
-
-            int delta_index = (int)((virtualMouseX - w->pan_start_x) / pas_x);
-            w->molette = w->pan_start_molette + delta_index;
-
-            // Panoramique Y direct en pixels
-            int delta_y = (int)(virtualMouseY - w->pan_start_y);
-            w->decalage_y = w->pan_start_decalage_y + delta_y;
-
-            int max_pan_y = (int)w->height*10;
-            if (w->decalage_y < -max_pan_y) w->decalage_y = -max_pan_y;
-            if (w->decalage_y > max_pan_y) w->decalage_y = max_pan_y;
         } else if (w->is_dragging) {
             w->x = virtualMouseX - w->offset_x;
             w->y = virtualMouseY - w->offset_y;
         }
-    } else {
-        w->is_dragging = false;
-        w->is_panning = false;
-        w->is_growth = 0;
-        *is_global_grab = false;
+    } else if (!w->is_panning) {
+            w->is_dragging = false;
+            w->is_growth = 0;
+            w->is_panning = false;
+            *is_global_grab = false;
     }
+
 }
 
 

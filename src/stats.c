@@ -2,6 +2,7 @@
 #include "../include/stats.h"
 #include "../include/render.h"
 #include <math.h>
+#include <raylib.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -27,6 +28,8 @@ void FreeFunction(Function *f) {
 }
 
 void ValMax(Function *f) {
+
+
     if (f->size <= 0) return;
 
     f->val_max = f->stat_stock[0];
@@ -182,7 +185,7 @@ void DrawFunction(Function *f, Window *w, int start_x, int start_y, int step_x, 
              (int)(w->x + w->with) - 135, (int)w->y + 25, 10, (Color){180, 195, 215, 210});
 
     // Lecture de la valeur sous le curseur lors d'un clic simple dans la zone utile
-    bool reading_value = IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !w->is_dragging && !w->is_panning && w->is_growth == 0;
+    bool reading_value = IsMouseButtonDown(KEY_LEFT_SHIFT) && !w->is_dragging && !w->is_panning && w->is_growth == 0;
     if (reading_value) {
         for (int i = start_index; i < end_index; i++) {
             int x1 = start_x + (i * safe_step_x);
@@ -207,6 +210,10 @@ void CalculDrawFunction(Window *w, int vrWth, int vrHght, bool stop, Color color
 
     float virtualMouseX = RealMousex(vrWth, vrHght);
     float virtualMouseY = RealMousey(vrWth, vrHght);
+    // Affichage des points de donnees avec Entree
+    if (IsKeyPressed(KEY_ENTER)) {
+        w -> f.point = !w -> f.point;
+    }
 
     if (w->is_panning) {
         if (w->molette < 0) w->molette = 0;

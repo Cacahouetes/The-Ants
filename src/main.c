@@ -28,7 +28,7 @@ int main(void) {
     // Initialisation des fenetres et de leurs fonctions
     Window w[n];
     for (int i = 0; i < n; i++) {
-        InitWindows(&w[i], 80 + i * 20, 100, NONE);
+        InitWindows(&w[i], 80 + i * 20, 100, FONCTION);
         if (w -> type == FONCTION){
             InitFunction(&w[i].f);
         }
@@ -71,19 +71,6 @@ int main(void) {
         }
 
         // Affichage des points de donnees avec Entree
-        if (IsKeyPressed(KEY_ENTER)) {
-            for (int s = 0; s < n; s++) {
-                w[s].f.point = !w[s].f.point;
-            }
-        }
-
-        // Reinitialisation rapide du panoramique X et Y avec R
-        if (IsKeyPressed(KEY_R)) {
-            for (int s = 0; s < n; s++) {
-                w[s].molette = 0;
-                w[s].decalage_y = 0;
-            }
-        }
 
         // Gestion des interactions souris/clavier sur chaque fenetre
         for (int s = 0; s < n; s++) {
