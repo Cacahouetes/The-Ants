@@ -6,7 +6,7 @@ CFLAGS = -Wall -Wextra -std=c99 -O2 -Iinclude
 LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
 # Fichiers sources et nom de l'exécutable
-SRC = src/main.c src/base.c src/graph.c
+SRC = src/main.c src/render.c src/stats.c
 OBJ = $(SRC:.c=.o)
 TARGET = main
 
