@@ -1,107 +1,117 @@
-#include "../include/base.h"
-#include <raylib.h>
-#include <stdlib.h>
+#include "../include/render.h"
+#include "../include/stats.h"
 #include <math.h>
+#include <raylib.h>
+#include <stdbool.h>
+#include <stdlib.h>
 
-int vrWth = 1200;
-int vrHght = 600;
 
-double score = 1;
+double power(double x, int n){
 
-Function f1;
-Window w1;
-
-Function f2;
-Window w2;
-
-bool stop = false;
-
-bool grab = false;
-
+    for (int i = 0; i < n; i ++){
+        x *= x;
+    }
+    return x;
+}
 
 
 int main(void) {
+    // Dimensions virtuelles fixes et nombre de fenetres
+    const int vrWth = 1200;
+    const int vrHght = 600;
+    const int n = 1;
 
-    // Initialisation d'un tableau
-    Init_Function(&f1);
+    double score = 1.0;
+    bool stop = false;
+    bool grab = false;
 
-    Init_Window(&w1, 100, 100);
+    // Initialisation des fenetres et de leurs fonctions
+    Window w[n];
+    for (int i = 0; i < n; i++) {
+        InitWindows(&w[i], 80 + i * 20, 100, NONE);
+        if (w -> type == FONCTION){
+            InitFunction(&w[i].f);
+        }
+    }
 
-    Init_Function(&f2);
-
-    Init_Window(&w2, 200, 300);
-
-
-
-
+    // Fenetre redimensionnable + texture virtuelle filtree
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-
     InitWindow(vrWth, vrHght, "Jeu");
 
     RenderTexture2D target = LoadRenderTexture(vrWth, vrHght);
     SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
-    SetTargetFPS(60);
+    SetTargetFPS(120);
 
-    // Le timer
     float time = 0.0f;
 
     while (!WindowShouldClose()) {
-
         float delta_time = GetFrameTime();
 
-        time += delta_time;
-
-        if (stop == false){
-            if (time >= 0.1f){
-
-                // Variable qu'on peux modifier avec une fonction
-
+        // Mise a jour de la simulation toutes les 0.1s hors pause
+        if (!stop) {
+            time += delta_time;
+            if (time >= 0.1f) {
                 score += 0.1;
 
-                f1.variable = cos(score) + 4*sin(10*score);
-
-                f2.variable = (10*cos(score) + 2*sin(5*score/3)) / 10;
-
-                // Fin de la modif
-
-
-                modification(&f1);
-
-                modification(&f2);
-
+                if (w[0].type == FONCTION){
+                    w[0].f.variable = score + 4.0 * cos(score) + 10*sin(10*score + 2*cos(5*sin(4*score)));
+                }
+                for (int d = 0; d < n; d++) {
+                    if (w[d].type == FONCTION){
+                        Modification(&w[d].f);
+                    }
+                }
                 time = 0.0f;
             }
         }
 
-        if (IsKeyPressed(KEY_SPACE)){
-            stop =  !stop;
+        // Pause / reprise avec Espace
+        if (IsKeyPressed(KEY_SPACE)) {
+            stop = !stop;
         }
 
-        Interaction_Window(&w1, vrWth, vrHght, &grab);
-        Interaction_Window(&w2, vrWth, vrHght, &grab);
+        // Affichage des points de donnees avec Entree
+        if (IsKeyPressed(KEY_ENTER)) {
+            for (int s = 0; s < n; s++) {
+                w[s].f.point = !w[s].f.point;
+            }
+        }
 
-        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            grab = true;
-        }else { grab = false;}
+        // Reinitialisation rapide du panoramique X et Y avec R
+        if (IsKeyPressed(KEY_R)) {
+            for (int s = 0; s < n; s++) {
+                w[s].molette = 0;
+                w[s].decalage_y = 0;
+            }
+        }
 
+        // Gestion des interactions souris/clavier sur chaque fenetre
+        for (int s = 0; s < n; s++) {
+            InteractionWindow(&w[s], vrWth, vrHght, &grab);
+        }
+
+        // Rendu dans la texture virtuelle
         BeginTextureMode(target);
-            ClearBackground(DARKGRAY);
-
-            DrawWindow(&f2, &w2, RED);
-
-            DrawWindow(&f1, &w1, GOLD);
-
-
-
+            ClearBackground((Color){28, 30, 38, 255});
+            for (int j = n - 1; j >= 0; j--) {
+                DrawWindow(&w[j], vrWth, vrHght, stop, GOLD);
+                if (w -> type == FONCTION){CalculDrawFunction(&w[j], vrWth, vrHght, stop, GOLD);}
+            }
         EndTextureMode();
 
+        // Affichage final mis a l'echelle sur la fenetre
         BeginDrawing();
             ClearBackground(BLACK);
             DrawScreen(target, vrWth, vrHght);
-
         EndDrawing();
     }
 
+    // Liberation propre des ressources avant de quitter
+    for (int t = 0; t < n; t++) {
+        FreeFunction(&w[t].f);
+    }
+
+    UnloadRenderTexture(target);
     CloseWindow();
     return 0;
 }
